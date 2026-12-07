@@ -3,6 +3,7 @@ import type { DatabaseConnection } from "@netlify/database";
 import type { NetlifyDB } from "@netlify/database-dev";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializeJson } from "#db/schema";
+import { TRUST_HISTORY_LIMIT } from "#shared/reportHistory";
 import { resetTestDatabase, startTestDatabase, stopTestDatabase } from "../database.js";
 
 let database: DatabaseConnection;
@@ -162,6 +163,64 @@ describe("getReportSocialData", () => {
       orgs: "acme",
     });
     await expect(getLatestReportSocialData(["missing"])).resolves.toBeNull();
+  });
+
+  it("retains later history runs up to the cap for social cards", async () => {
+    const totalRuns = TRUST_HISTORY_LIMIT + 3;
+    const payload = {
+      trust: {
+        summary: {
+          total: totalRuns,
+          byLevel: { stagedPublish: 0, trustedPublisher: totalRuns, provenance: 0, none: 0 },
+        },
+      },
+      failures: [],
+    };
+    await database.sql`
+      INSERT INTO reports (id, orgs, scope_label, payload, created_at)
+      SELECT
+        'acme-' || lpad(seq::text, 4, '0'),
+        'acme',
+        'ALL org packages',
+        ${serializeJson(payload)}::jsonb,
+        timestamptz '2024-01-01T00:00:00Z' + make_interval(days => seq)
+      FROM generate_series(1, ${totalRuns}) AS seq
+    `;
+    await database.sql`
+      INSERT INTO report_trust_history (
+        report_id,
+        org_key,
+        orgs_json,
+        captured_at,
+        total,
+        staged_publish,
+        trusted_publisher,
+        provenance,
+        none,
+        deprecated,
+        failure_count
+      )
+      SELECT
+        'acme-' || lpad(seq::text, 4, '0'),
+        'acme',
+        '["acme"]'::jsonb,
+        timestamptz '2024-01-01T00:00:00Z' + make_interval(days => seq),
+        seq,
+        0,
+        seq,
+        0,
+        0,
+        0,
+        0
+      FROM generate_series(1, ${totalRuns}) AS seq
+    `;
+
+    const social = await getLatestReportSocialData(["acme"]);
+    expect(social).not.toBeNull();
+    expect(social!.id).toBe(`acme-${String(totalRuns).padStart(4, "0")}`);
+    expect(social!.history).toHaveLength(TRUST_HISTORY_LIMIT);
+    expect(social!.history[0].id).toBe("acme-0004");
+    expect(social!.history.at(-1)!.id).toBe(`acme-${String(totalRuns).padStart(4, "0")}`);
   });
 
   it("returns a report without invented trust metrics when no trust audit exists", async () => {

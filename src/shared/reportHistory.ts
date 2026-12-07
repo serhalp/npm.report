@@ -3,6 +3,10 @@ import type { TrustLevel } from "#shared/types";
 
 export type SharedReportScope = "all" | { months: number };
 
+// Bound per-org timeline responses while covering multi-year daily histories;
+// queries select the most recent snapshots first so newer runs are never dropped.
+export const TRUST_HISTORY_LIMIT = 2_000;
+
 export interface ReportTrustHistoryPoint {
   id: string;
   url: string;
