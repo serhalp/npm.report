@@ -299,4 +299,40 @@ describe("HistoryPanel", () => {
       "page",
     );
   });
+
+  test("renders later runs when history exceeds 100 snapshots", async () => {
+    const start = Date.UTC(2026, 0, 1, 10, 0, 0);
+    const points: ReportTrustHistoryPoint[] = Array.from({ length: 250 }, (_, index) => {
+      const capturedAt = new Date(start + index * 24 * 60 * 60 * 1_000).toISOString();
+      const trusted = index + 1;
+      return {
+        id: `run-${index + 1}`,
+        url: `/report/run-${index + 1}`,
+        capturedAt,
+        total: 250,
+        byLevel: {
+          stagedPublish: 0,
+          trustedPublisher: trusted,
+          provenance: 0,
+          none: 250 - trusted,
+        },
+        deprecated: 0,
+        failureCount: 0,
+      };
+    });
+    const latestPoint = points.at(-1)!;
+    mockHistory({ orgs: ["netlify"], points });
+
+    const { container } = render(HistoryPanel, {
+      props: { orgs: ["netlify"], currentReportId: latestPoint.id },
+    });
+
+    expect(
+      await screen.findByRole("img", { name: /trust coverage across 250 snapshots/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("100% (250)").length).toBeGreaterThanOrEqual(2);
+    const firstHistoryLink = container.querySelector("ol.history-list a.history-date");
+    expect(firstHistoryLink).toHaveAttribute("href", latestPoint.url);
+    expect(firstHistoryLink).toHaveAttribute("aria-current", "page");
+  });
 });

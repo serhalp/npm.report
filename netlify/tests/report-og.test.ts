@@ -195,6 +195,42 @@ describe("report OG image function", () => {
     expect(reportCardHtml({ ...base, history: [point] })).not.toContain("Progress over time");
   });
 
+  it("renders a PNG when history spans 2,000 runs", async () => {
+    const start = Date.UTC(2024, 0, 1, 12, 0, 0);
+    const history = Array.from({ length: 2_000 }, (_, index) => {
+      const trusted = Math.min(60, Math.floor((index / 2_000) * 60));
+      return {
+        id: `acme-${index + 1}`,
+        capturedAt: new Date(start + index * 24 * 60 * 60 * 1_000),
+        total: 60,
+        byLevel: {
+          stagedPublish: 0,
+          trustedPublisher: trusted,
+          provenance: 0,
+          none: 60 - trusted,
+        },
+      };
+    });
+    const latest = history.at(-1)!;
+    const report = {
+      id: latest.id,
+      orgs: "acme",
+      createdAt: latest.capturedAt,
+      trust: { total: 60, byLevel: latest.byLevel },
+      history,
+    };
+    getLatestReportSocialData.mockResolvedValueOnce(report);
+
+    const html = reportCardHtml(report);
+    expect(html).toContain("2024-01-01");
+    expect(html).toContain(latest.capturedAt.toISOString().slice(0, 10));
+
+    const response = await handler(new Request("https://npm.report/og/orgs/acme"));
+    expect(response.status).toBe(200);
+    const image = new Uint8Array(await response.arrayBuffer());
+    expect([...image.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+
   it("owns the report image route", () => {
     expect(config.path).toEqual(["/og/report/:id", "/og/orgs/:orgs"]);
   });

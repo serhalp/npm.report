@@ -29,19 +29,24 @@
   const PLOT_BOTTOM = H - PAD_BOTTOM;
   const DATE_LABEL_SPACING = 52;
 
-  function timestampAt(index: number): number {
-    const parsed = Date.parse(points[index]?.capturedAt ?? "");
-    return Number.isFinite(parsed) ? parsed : index;
-  }
+  let xs = $derived.by(() => {
+    if (points.length === 0) return [];
+    if (points.length === 1) return [PAD_LEFT];
+    const plotWidth = W - PAD_LEFT - PAD_RIGHT;
+    const timestamps = points.map((point, index) => {
+      const parsed = Date.parse(point.capturedAt);
+      return Number.isFinite(parsed) ? parsed : index;
+    });
+    const first = timestamps[0];
+    const last = timestamps.at(-1)!;
+    if (last <= first) {
+      return timestamps.map((_, index) => PAD_LEFT + (index / (points.length - 1)) * plotWidth);
+    }
+    return timestamps.map((time) => PAD_LEFT + ((time - first) / (last - first)) * plotWidth);
+  });
 
   function xAt(index: number): number {
-    if (points.length <= 1) return PAD_LEFT;
-    const first = timestampAt(0);
-    const last = timestampAt(points.length - 1);
-    if (last <= first) {
-      return PAD_LEFT + (index / (points.length - 1)) * (W - PAD_LEFT - PAD_RIGHT);
-    }
-    return PAD_LEFT + ((timestampAt(index) - first) / (last - first)) * (W - PAD_LEFT - PAD_RIGHT);
+    return xs[index] ?? PAD_LEFT;
   }
 
   const yAt = (pct: number): number => PAD_TOP + (1 - pct / 100) * (PLOT_BOTTOM - PAD_TOP);
@@ -143,12 +148,18 @@
   let strong = $derived(seriesOf(strongTrustCount));
   let any = $derived(seriesOf(anyTrustCount));
   let none = $derived(seriesOf((point) => point.byLevel.none));
+  let strongLine = $derived(linePoints(strong));
+  let anyLine = $derived(linePoints(any));
+  let noneLine = $derived(linePoints(none));
   let latestStrong = $derived(strong.at(-1) ?? 0);
   let latestAny = $derived(any.at(-1) ?? 0);
   let latestNone = $derived(none.at(-1) ?? 0);
   let currentIndex = $derived(points.findIndex((point) => point.id === currentReportId));
+  let visibleActiveIndex = $derived(
+    activeIndex !== null && activeIndex < points.length ? activeIndex : null,
+  );
   let showCurrentIndicator = $derived(currentIndex >= 0 && currentIndex < points.length - 1);
-  let showCurrentLabel = $derived(showCurrentIndicator && activeIndex === currentIndex);
+  let showCurrentLabel = $derived(showCurrentIndicator && visibleActiveIndex === currentIndex);
   let dateCandidates = $derived(trendDateCandidates(points));
   let spacedDateLabelIndices = $derived(
     spacedTrendDateIndices(dateCandidates, xAt, DATE_LABEL_SPACING),
@@ -161,7 +172,11 @@
   let preferredKeyboardIndex = $derived(
     currentIndex >= 0 ? currentIndex : Math.max(0, points.length - 1),
   );
-  let tabStopIndex = $derived(keyboardIndex ?? preferredKeyboardIndex);
+  let tabStopIndex = $derived(
+    keyboardIndex !== null && keyboardIndex < points.length
+      ? keyboardIndex
+      : preferredKeyboardIndex,
+  );
 
   let label = $derived(
     `Trust coverage across ${points.length} snapshots. Latest: ` +
@@ -225,34 +240,34 @@
           >
         {/each}
 
-        <polyline class="trust-trend__line trust-trend__line--none" points={linePoints(none)} />
-        <polyline class="trust-trend__line trust-trend__line--any" points={linePoints(any)} />
-        <polyline class="trust-trend__line trust-trend__line--strong" points={linePoints(strong)} />
+        <polyline class="trust-trend__line trust-trend__line--none" points={noneLine} />
+        <polyline class="trust-trend__line trust-trend__line--any" points={anyLine} />
+        <polyline class="trust-trend__line trust-trend__line--strong" points={strongLine} />
 
-        {#if activeIndex !== null}
+        {#if visibleActiveIndex !== null}
           <line
             class="trust-trend__hover-line"
-            x1={xAt(activeIndex)}
-            x2={xAt(activeIndex)}
+            x1={xAt(visibleActiveIndex)}
+            x2={xAt(visibleActiveIndex)}
             y1={PAD_TOP}
             y2={PLOT_BOTTOM}
           />
           <circle
             class="trust-trend__dot trust-trend__dot--none"
-            cx={xAt(activeIndex)}
-            cy={yAt(none[activeIndex])}
+            cx={xAt(visibleActiveIndex)}
+            cy={yAt(none[visibleActiveIndex])}
             r="3.5"
           />
           <circle
             class="trust-trend__dot trust-trend__dot--any"
-            cx={xAt(activeIndex)}
-            cy={yAt(any[activeIndex])}
+            cx={xAt(visibleActiveIndex)}
+            cy={yAt(any[visibleActiveIndex])}
             r="3.5"
           />
           <circle
             class="trust-trend__dot trust-trend__dot--strong"
-            cx={xAt(activeIndex)}
-            cy={yAt(strong[activeIndex])}
+            cx={xAt(visibleActiveIndex)}
+            cy={yAt(strong[visibleActiveIndex])}
             r="3.5"
           />
         {/if}
@@ -281,30 +296,36 @@
         </div>
       {/if}
 
-      {#if activeIndex !== null}
-        {@const point = points[activeIndex]}
+      {#if visibleActiveIndex !== null}
+        {@const point = points[visibleActiveIndex]}
         <div
-          class={`trust-trend__tooltip trust-trend__tooltip--${tooltipAlignment(activeIndex)}`}
+          class={`trust-trend__tooltip trust-trend__tooltip--${tooltipAlignment(visibleActiveIndex)}`}
           role="tooltip"
-          style={tooltipPosition(activeIndex)}
+          style={tooltipPosition(visibleActiveIndex)}
         >
           <div class="trust-trend__tooltip-head">
-            <strong>{fullTimestamp(activeIndex)}</strong>
+            <strong>{fullTimestamp(visibleActiveIndex)}</strong>
           </div>
           <dl>
             <div>
               <dt class="trust-trend__key trust-trend__key--strong">Strong trust</dt>
               <dd>
-                {strongTrustCount(point)}/{point.total} · {formatPercent(strong[activeIndex])}
+                {strongTrustCount(point)}/{point.total} · {formatPercent(
+                  strong[visibleActiveIndex],
+                )}
               </dd>
             </div>
             <div>
               <dt class="trust-trend__key trust-trend__key--any">Any trust</dt>
-              <dd>{anyTrustCount(point)}/{point.total} · {formatPercent(any[activeIndex])}</dd>
+              <dd>
+                {anyTrustCount(point)}/{point.total} · {formatPercent(any[visibleActiveIndex])}
+              </dd>
             </div>
             <div>
               <dt class="trust-trend__key trust-trend__key--none">No trust signal</dt>
-              <dd>{point.byLevel.none}/{point.total} · {formatPercent(none[activeIndex])}</dd>
+              <dd>
+                {point.byLevel.none}/{point.total} · {formatPercent(none[visibleActiveIndex])}
+              </dd>
             </div>
           </dl>
         </div>

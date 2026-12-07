@@ -1,8 +1,11 @@
 // @vitest-environment node
 import type { DatabaseConnection } from "@netlify/database";
 import type { NetlifyDB } from "@netlify/database-dev";
+import * as v from "valibot";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { serializeJson } from "#db/schema";
+import { TRUST_HISTORY_LIMIT } from "#shared/reportHistory";
+import { RecentTrustReportsResponseSchema, ReportHistoryResponseSchema } from "#shared/schemas";
 import { resetTestDatabase, startTestDatabase, stopTestDatabase } from "../database.js";
 
 interface StoredReport {
@@ -189,6 +192,122 @@ describe("reports function", () => {
         },
       ],
     });
+  });
+
+  it("keeps later trust history runs up to the cap in chronological order", async () => {
+    const totalRuns = TRUST_HISTORY_LIMIT + 5;
+    await database.sql`
+      INSERT INTO reports (id, orgs, scope_label, payload, created_at)
+      SELECT
+        'lit-' || lpad(seq::text, 4, '0'),
+        'lit',
+        'ALL org packages',
+        '{"failures":[]}'::jsonb,
+        timestamptz '2024-01-01T00:00:00Z' + make_interval(days => seq)
+      FROM generate_series(1, ${totalRuns}) AS seq
+    `;
+    await database.sql`
+      INSERT INTO report_trust_history (
+        report_id,
+        org_key,
+        orgs_json,
+        captured_at,
+        total,
+        staged_publish,
+        trusted_publisher,
+        provenance,
+        none,
+        deprecated,
+        failure_count
+      )
+      SELECT
+        'lit-' || lpad(seq::text, 4, '0'),
+        'lit',
+        '["lit"]'::jsonb,
+        timestamptz '2024-01-01T00:00:00Z' + make_interval(days => seq),
+        seq,
+        0,
+        seq,
+        0,
+        0,
+        0,
+        0
+      FROM generate_series(1, ${totalRuns}) AS seq
+    `;
+
+    const response = await handler(
+      new Request("https://audit.example/api/reports/history?org=lit"),
+    );
+
+    expect(response.status).toBe(200);
+    const body = v.parse(ReportHistoryResponseSchema, await response.json());
+    expect(body.orgs).toEqual(["lit"]);
+    expect(body.points).toHaveLength(TRUST_HISTORY_LIMIT);
+    expect(body.points[0]).toMatchObject({ id: "lit-0006", total: 6 });
+    expect(body.points.at(-1)).toMatchObject({
+      id: `lit-${String(totalRuns).padStart(4, "0")}`,
+      total: totalRuns,
+    });
+  });
+
+  it("dedupes recent trust report links across orgs even when one org has over 100 newer runs", async () => {
+    await Promise.all([
+      insertHistory(makeHistory("gatsby", "gatsbyjs", ["gatsbyjs"], "2026-06-26T10:00:00.000Z")),
+      insertHistory(makeHistory("vite", "vite", ["vite"], "2026-06-25T10:00:00.000Z")),
+      insertHistory(makeHistory("svelte", "svelte", ["svelte"], "2026-06-24T10:00:00.000Z")),
+      insertHistory(makeHistory("rollup", "rollup", ["rollup"], "2026-06-23T10:00:00.000Z")),
+      insertHistory(makeHistory("react", "react", ["react"], "2026-06-22T10:00:00.000Z")),
+    ]);
+    await database.sql`
+      INSERT INTO reports (id, orgs, scope_label, payload, created_at)
+      SELECT
+        'netlify-burst-' || lpad(seq::text, 3, '0'),
+        'netlify',
+        'ALL org packages',
+        '{"failures":[]}'::jsonb,
+        timestamptz '2026-06-27T00:00:00Z' + make_interval(mins => seq)
+      FROM generate_series(1, 120) AS seq
+    `;
+    await database.sql`
+      INSERT INTO report_trust_history (
+        report_id,
+        org_key,
+        orgs_json,
+        captured_at,
+        total,
+        staged_publish,
+        trusted_publisher,
+        provenance,
+        none,
+        deprecated,
+        failure_count
+      )
+      SELECT
+        'netlify-burst-' || lpad(seq::text, 3, '0'),
+        'netlify',
+        '["netlify"]'::jsonb,
+        timestamptz '2026-06-27T00:00:00Z' + make_interval(mins => seq),
+        4,
+        0,
+        2,
+        1,
+        1,
+        0,
+        0
+      FROM generate_series(1, 120) AS seq
+    `;
+
+    const response = await handler(new Request("https://audit.example/api/reports/recent"));
+
+    expect(response.status).toBe(200);
+    const body = v.parse(RecentTrustReportsResponseSchema, await response.json());
+    expect(body.reports.map((report) => report.id)).toEqual([
+      "netlify-burst-120",
+      "gatsby",
+      "vite",
+      "svelte",
+      "rollup",
+    ]);
   });
 
   it("serves recent trust report links deduped by org set", async () => {

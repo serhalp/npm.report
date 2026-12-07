@@ -10,7 +10,12 @@ import {
 import { scheduleDailyTrustReport } from "#node/report-schedules";
 import { historyPointFromRow, recentReportLinkFromRow } from "#server/report-persistence";
 import { MAX_ORGS } from "#shared/auditDefaults";
-import { normalizeOrgs, orgKeyFor, type RecentTrustReportLink } from "#shared/reportHistory";
+import {
+  normalizeOrgs,
+  orgKeyFor,
+  TRUST_HISTORY_LIMIT,
+  type RecentTrustReportLink,
+} from "#shared/reportHistory";
 
 const RECENT_REPORT_LIMIT = 5;
 
@@ -24,22 +29,26 @@ async function getHistory(url: URL): Promise<Response> {
   const rows = parseRows(
     ReportTrustHistoryRowSchema,
     await db.sql<unknown>`
-      SELECT
-        report_id AS "reportId",
-        org_key AS "orgKey",
-        orgs_json AS orgs,
-        captured_at AS "capturedAt",
-        total,
-        staged_publish AS "stagedPublish",
-        trusted_publisher AS "trustedPublisher",
-        provenance,
-        none,
-        deprecated,
-        failure_count AS "failureCount"
-      FROM report_trust_history
-      WHERE org_key = ${orgKeyFor(orgs)}
-      ORDER BY captured_at ASC
-      LIMIT 100
+      SELECT *
+      FROM (
+        SELECT
+          report_id AS "reportId",
+          org_key AS "orgKey",
+          orgs_json AS orgs,
+          captured_at AS "capturedAt",
+          total,
+          staged_publish AS "stagedPublish",
+          trusted_publisher AS "trustedPublisher",
+          provenance,
+          none,
+          deprecated,
+          failure_count AS "failureCount"
+        FROM report_trust_history
+        WHERE org_key = ${orgKeyFor(orgs)}
+        ORDER BY captured_at DESC, report_id DESC
+        LIMIT ${TRUST_HISTORY_LIMIT}
+      ) AS recent_history
+      ORDER BY "capturedAt" ASC, "reportId" ASC
     `,
   );
 
@@ -54,32 +63,30 @@ async function getRecentReports(): Promise<Response> {
   const rows = parseRows(
     ReportTrustHistoryRowSchema,
     await db.sql<unknown>`
-      SELECT
-        report_id AS "reportId",
-        org_key AS "orgKey",
-        orgs_json AS orgs,
-        captured_at AS "capturedAt",
-        total,
-        staged_publish AS "stagedPublish",
-        trusted_publisher AS "trustedPublisher",
-        provenance,
-        none,
-        deprecated,
-        failure_count AS "failureCount"
-      FROM report_trust_history
-      ORDER BY captured_at DESC
-      LIMIT 100
+      SELECT *
+      FROM (
+        SELECT DISTINCT ON (org_key)
+          report_id AS "reportId",
+          org_key AS "orgKey",
+          orgs_json AS orgs,
+          captured_at AS "capturedAt",
+          total,
+          staged_publish AS "stagedPublish",
+          trusted_publisher AS "trustedPublisher",
+          provenance,
+          none,
+          deprecated,
+          failure_count AS "failureCount"
+        FROM report_trust_history
+        ORDER BY org_key, captured_at DESC, report_id DESC
+      ) AS latest_by_org
+      ORDER BY "capturedAt" DESC, "reportId" DESC
+      LIMIT ${RECENT_REPORT_LIMIT}
     `,
   );
 
-  const seen = new Set<string>();
-  const recentReports: RecentTrustReportLink[] = [];
-  for (const row of rows) {
-    if (seen.has(row.orgKey)) continue;
-    seen.add(row.orgKey);
-    recentReports.push(recentReportLinkFromRow(row));
-    if (recentReports.length === RECENT_REPORT_LIMIT) break;
-  }
+  const seen = new Set(rows.map((row) => row.orgKey));
+  const recentReports: RecentTrustReportLink[] = rows.map(recentReportLinkFromRow);
 
   const trackedOrgKeys = parseRows(
     TrackedOrgKeyRowSchema,
@@ -122,7 +129,7 @@ async function getLatestReport(url: URL): Promise<Response> {
           report_rerun_schedules.org_key = report_trust_history.org_key
           AND report_rerun_schedules.enabled = ${true}
       WHERE report_trust_history.org_key = ${orgKeyFor(orgs)}
-      ORDER BY report_trust_history.captured_at DESC
+      ORDER BY report_trust_history.captured_at DESC, report_trust_history.report_id DESC
       LIMIT 1
     `,
   );

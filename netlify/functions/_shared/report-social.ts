@@ -6,7 +6,7 @@ import {
   ReportTrustHistoryRowSchema,
   type ReportSocialRow,
 } from "#db/schema";
-import { orgKeyFor } from "#shared/reportHistory";
+import { orgKeyFor, TRUST_HISTORY_LIMIT } from "#shared/reportHistory";
 
 export async function getReportSocialData(id: string): Promise<ReportSocialRow | null> {
   const db = getDb();
@@ -34,26 +34,30 @@ export async function getReportSocialData(id: string): Promise<ReportSocialRow |
   const history = parseRows(
     ReportTrustHistoryRowSchema,
     await db.sql<unknown>`
-      SELECT
-        report_id AS "reportId",
-        org_key AS "orgKey",
-        orgs_json AS orgs,
-        captured_at AS "capturedAt",
-        total,
-        staged_publish AS "stagedPublish",
-        trusted_publisher AS "trustedPublisher",
-        provenance,
-        none,
-        deprecated,
-        failure_count AS "failureCount"
-      FROM report_trust_history
-      WHERE org_key = (
-        SELECT org_key
+      SELECT *
+      FROM (
+        SELECT
+          report_id AS "reportId",
+          org_key AS "orgKey",
+          orgs_json AS orgs,
+          captured_at AS "capturedAt",
+          total,
+          staged_publish AS "stagedPublish",
+          trusted_publisher AS "trustedPublisher",
+          provenance,
+          none,
+          deprecated,
+          failure_count AS "failureCount"
         FROM report_trust_history
-        WHERE report_id = ${id}
-      )
-      ORDER BY captured_at ASC
-      LIMIT 100
+        WHERE org_key = (
+          SELECT org_key
+          FROM report_trust_history
+          WHERE report_id = ${id}
+        )
+        ORDER BY captured_at DESC, report_id DESC
+        LIMIT ${TRUST_HISTORY_LIMIT}
+      ) AS recent_history
+      ORDER BY "capturedAt" ASC, "reportId" ASC
     `,
   ).map((point) => ({
     id: point.reportId,
@@ -78,7 +82,7 @@ export async function getLatestReportSocialData(orgs: string[]): Promise<ReportS
       SELECT report_id AS id
       FROM report_trust_history
       WHERE org_key = ${orgKeyFor(orgs)}
-      ORDER BY captured_at DESC
+      ORDER BY captured_at DESC, report_id DESC
       LIMIT 1
     `,
   );
