@@ -1393,20 +1393,27 @@ textarea {
 .stat--any .v {
   color: var(--t-provenance);
 }
-.stat--staged .v {
-  color: var(--t-staged);
-}
-.stat--trusted .v {
-  color: var(--t-trusted);
-}
-.stat--provenance .v {
-  color: var(--t-provenance);
-}
 .stat--risk {
   border-color: var(--risk-line);
 }
 .stat--risk .v {
   color: var(--t-none);
+}
+.stat__detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+  margin-top: var(--space-sm);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-ui);
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+.stat__detail strong {
+  color: var(--fg);
+  font-weight: 600;
 }
 .package-filters__reset--hidden {
   visibility: hidden;
@@ -1416,6 +1423,12 @@ textarea {
 
 .history-panel {
   margin-top: 1.125rem;
+}
+.shared-results {
+  margin-top: 0;
+}
+.shared-results + .history-panel {
+  margin-top: 1.875rem;
 }
 .shared-actions {
   display: flex;
@@ -1581,32 +1594,81 @@ textarea {
   margin-top: 0;
 }
 .trust-summary {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ink-850);
+  overflow: hidden;
+}
+.trust-view__summary {
+  margin-bottom: 1.375rem;
+}
+.trust-summary__grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  border-block: 1px solid var(--line-soft);
+  margin-bottom: 0;
 }
-.trust-summary .stat {
+.trust-summary__grid .stat {
   border: 0;
   border-radius: 0;
   background: transparent;
-  padding: var(--space-lg);
+  padding: var(--space-lg) 1.0625rem;
 }
-.trust-summary .stat + .stat {
+.trust-summary__grid .stat + .stat {
   border-left: 1px solid var(--line-soft);
 }
-.trust-summary .stat .v {
+.trust-summary__grid .stat .v {
   display: flex;
   align-items: baseline;
   gap: var(--space-md);
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 }
-.history-stats {
-  margin-bottom: var(--space-lg);
+.trust-summary__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.trust-summary__swatch {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 0.125rem;
+  flex: 0 0 auto;
+}
+.trust-summary__swatch--strong {
+  background: var(--t-strong);
+}
+.trust-summary__sep {
+  color: var(--fg-dim);
+}
+.trust-summary__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-lg);
+  padding: var(--space-sm) 1.0625rem;
+  border-top: 1px solid var(--line-soft);
+  background: var(--ink-800);
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-ui);
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+.trust-summary__meta strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.trust-summary__meta .flag strong {
+  color: inherit;
 }
 .trust-trend {
   position: relative;
   isolation: isolate;
   margin: var(--space-md) 0 var(--space-lg);
+}
+.trust-trend:first-child {
+  margin-top: 0;
 }
 .trust-trend__viewport {
   width: 100%;
@@ -1813,6 +1875,14 @@ textarea {
   padding: var(--space-sm) 0;
   border-top: 1px solid var(--line-soft);
 }
+.history-list:first-child > li:first-child,
+.history-alert + .history-list > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.history-list > li:last-child {
+  padding-bottom: 0;
+}
 .history-list li.current {
   color: var(--fg);
 }
@@ -1994,14 +2064,16 @@ textarea {
 .history-range__reports li.current {
   color: var(--fg);
 }
-@media (max-width: 38.75rem) {
-  .trust-summary {
+@media (max-width: 47.5rem) {
+  .trust-summary__grid {
     grid-template-columns: 1fr;
   }
-  .trust-summary .stat + .stat {
+  .trust-summary__grid .stat + .stat {
     border-left: 0;
     border-top: 1px solid var(--line-soft);
   }
+}
+@media (max-width: 38.75rem) {
   .history-list li {
     grid-template-columns: 1fr;
     gap: var(--space-xs);
@@ -2341,7 +2413,8 @@ table.data tbody tr:hover td {
     box-shadow: none;
   }
 
-  .history-stack {
+  .history-stack,
+  .trust-summary__swatch {
     forced-color-adjust: none;
   }
 }

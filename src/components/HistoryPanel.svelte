@@ -1,14 +1,11 @@
 <script lang="ts">
   import { TriangleAlert } from "@lucide/svelte";
   import HistoryStack from "./HistoryStack.svelte";
-  import Stat from "./Stat.svelte";
   import TrustTrend from "./TrustTrend.svelte";
   import { formatDate, formatDateTime } from "#client/dateFormatting";
   import { groupTrustHistoryPoints } from "#client/historyGroups";
   import {
     anyTrustCount,
-    strongTrustCount,
-    trustPercent,
     type ReportHistoryResponse,
     type ReportTrustHistoryPoint,
   } from "#shared/reportHistory";
@@ -42,23 +39,6 @@
   let summaryPoint = $derived(viewedPoint ?? latest);
   let summaryLabel = $derived(
     viewedPoint && viewedPoint !== latest ? "This report" : "Latest report",
-  );
-
-  function formatPercent(value: number): string {
-    return `${value.toFixed(value % 1 === 0 ? 0 : 1)}%`;
-  }
-
-  function pctCount(count: number, total: number): string {
-    return `${formatPercent(trustPercent(count, total))} (${count})`;
-  }
-  let summaryStrong = $derived(
-    summaryPoint ? pctCount(strongTrustCount(summaryPoint), summaryPoint.total) : "—",
-  );
-  let summaryAny = $derived(
-    summaryPoint ? pctCount(anyTrustCount(summaryPoint), summaryPoint.total) : "—",
-  );
-  let summaryNone = $derived(
-    summaryPoint ? pctCount(summaryPoint.byLevel.none, summaryPoint.total) : "—",
   );
 
   function containsCurrentReport(pointsInGroup: ReportTrustHistoryPoint[]): boolean {
@@ -135,17 +115,6 @@
             {summaryPoint.failureCount === 1 ? "failure" : "failures"}; results may be incomplete.
           </p>
         {/if}
-
-        <div class="statgrid trust-summary history-stats">
-          <Stat k="Strong trust" v={summaryStrong} sub="staged or trusted" variant="strong" />
-          <Stat k="Any trust" v={summaryAny} sub="incl. provenance" variant="any" />
-          <Stat
-            k="No trust signal"
-            v={summaryNone}
-            sub="no trust metadata detected"
-            variant="risk"
-          />
-        </div>
 
         {#if points.length > 1}
           <TrustTrend {points} {currentReportId} linkReports />

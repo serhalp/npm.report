@@ -107,16 +107,19 @@ export function isAllScope(scope: SharedReportScope): boolean {
   return scope === "all";
 }
 
-// Trust-signal aggregates for the timeline. "Strong" is the two gold-accented
-// tiers (staged publish + trusted publisher); "any" is everything that isn't
-// "none". Provenance-only counts toward `any` but not `strong`, matching how the
-// report ranks and accents the tiers, so a provenance-only package doesn't read
-// as equal to a staged-published one.
-export function strongTrustCount(point: ReportTrustHistoryPoint): number {
+// Trust-signal aggregates for the summary hero and timeline. "Strong" is the
+// two top tiers (staged publish + trusted publisher); "any" is everything that
+// isn't "none". Provenance-only counts toward `any` but not `strong`, matching
+// how the report ranks and accents the tiers, so a provenance-only package
+// doesn't read as equal to a staged-published one.
+export function strongTrustCount(point: { byLevel: Record<TrustLevel, number> }): number {
   return point.byLevel.stagedPublish + point.byLevel.trustedPublisher;
 }
 
-export function anyTrustCount(point: ReportTrustHistoryPoint): number {
+export function anyTrustCount(point: {
+  total: number;
+  byLevel: Record<TrustLevel, number>;
+}): number {
   return point.total - point.byLevel.none;
 }
 

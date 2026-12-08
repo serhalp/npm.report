@@ -243,15 +243,15 @@
           />
           <ReportShareActions url={shareUrl} orgs={shareOrgs} onToast={showToast} />
         </div>
+        <section class="results shared-results">
+          <ResultsView result={record.payload} onToast={showToast} />
+        </section>
         <HistoryPanel
           orgs={historyOrgs}
           enabled={historyEnabled}
           currentReportId={record.id}
           preloadedHistory={reportHistory ?? undefined}
         />
-        <section class="results">
-          <ResultsView result={record.payload} onToast={showToast} />
-        </section>
       </div>
     {/if}
   </main>

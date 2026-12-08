@@ -1,12 +1,15 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
+
   interface Props {
     k: string;
     v: string | number;
     sub?: string;
-    variant?: "accent" | "strong" | "any" | "staged" | "trusted" | "provenance" | "risk";
+    variant?: "accent" | "strong" | "any" | "risk";
+    children?: Snippet;
   }
 
-  let { k, v, sub, variant }: Props = $props();
+  let { k, v, sub, variant, children }: Props = $props();
 </script>
 
 <div class={`stat${variant ? ` stat--${variant}` : ""}`}>
@@ -17,4 +20,9 @@
       <small> {sub}</small>
     {/if}
   </div>
+  {#if children}
+    <div class="stat__detail">
+      {@render children()}
+    </div>
+  {/if}
 </div>
