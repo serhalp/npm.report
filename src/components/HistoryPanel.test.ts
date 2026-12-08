@@ -146,18 +146,15 @@ describe("HistoryPanel", () => {
       props: { orgs: ["netlify"], currentReportId: "netlify-2026-06-27-bbbbbbbb" },
     });
 
-    expect(await screen.findByText("50% (2)")).toBeInTheDocument(); // Strong trust: staged + trusted
-    expect(screen.getByText("75% (3)")).toBeInTheDocument(); // Any trust: staged + trusted + provenance
-    expect(screen.getByText("25% (1)")).toBeInTheDocument(); // No trust signal
-    expect(container.querySelectorAll(".trust-summary .stat")).toHaveLength(3);
+    expect(
+      await screen.findByRole("img", { name: /trust coverage across 2 snapshots/i }),
+    ).toBeInTheDocument();
+    expect(container.querySelectorAll(".stat")).toHaveLength(0);
     expect(container.querySelector(".sparkline")).not.toBeInTheDocument();
     expect(screen.queryByText("Latest failures")).not.toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Latest report had 2 fetch failures; results may be incomplete.",
     );
-    expect(
-      screen.getByRole("img", { name: /trust coverage across 2 snapshots/i }),
-    ).toBeInTheDocument();
     const latestReportLink = screen.getByRole("link", { name: dayLabel(27) });
     expect(latestReportLink).toHaveAttribute("href", "/report/netlify-2026-06-27-bbbbbbbb");
     expect(latestReportLink.querySelector("time")).toHaveAttribute(
@@ -172,7 +169,7 @@ describe("HistoryPanel", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Provenance only 1 (25%)");
   });
 
-  test("scopes the summary to the report being viewed", async () => {
+  test("scopes the fetch-failure alert to the report being viewed", async () => {
     const points = [
       historyPoint(26, {
         byLevel: { stagedPublish: 0, trustedPublisher: 1, provenance: 1, none: 2 },
@@ -184,17 +181,11 @@ describe("HistoryPanel", () => {
     ];
     mockHistory({ orgs: ["netlify"], points });
 
-    const { container } = render(HistoryPanel, {
+    render(HistoryPanel, {
       props: { orgs: ["netlify"], currentReportId: points[0].id },
     });
 
     expect(await screen.findByRole("group", { name: "Report snapshots" })).toBeInTheDocument();
-    const stats = [...container.querySelectorAll(".history-stats .stat")].map(
-      (stat) => stat.textContent,
-    );
-    expect(stats[0]).toContain("25% (1)"); // Strong trust on the viewed snapshot
-    expect(stats[1]).toContain("50% (2)"); // Any trust on the viewed snapshot
-    expect(stats[2]).toContain("50% (2)"); // No trust signal on the viewed snapshot
     expect(screen.getByRole("alert")).toHaveTextContent(
       "This report had 2 fetch failures; results may be incomplete.",
     );
@@ -218,7 +209,7 @@ describe("HistoryPanel", () => {
 
     render(HistoryPanel, { props: { orgs: ["netlify"] } });
 
-    expect(await screen.findByText("50% (2)")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: dayLabel(27) })).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /snapshots/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -231,7 +222,7 @@ describe("HistoryPanel", () => {
 
     render(HistoryPanel, { props: { orgs: ["netlify"] } });
 
-    expect(await screen.findByText("75% (3)")).toBeInTheDocument();
+    expect(await screen.findByRole("group", { name: "Report snapshots" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -330,9 +321,9 @@ describe("HistoryPanel", () => {
     expect(
       await screen.findByRole("img", { name: /trust coverage across 250 snapshots/i }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("100% (250)").length).toBeGreaterThanOrEqual(2);
     const firstHistoryLink = container.querySelector("ol.history-list a.history-date");
     expect(firstHistoryLink).toHaveAttribute("href", latestPoint.url);
     expect(firstHistoryLink).toHaveAttribute("aria-current", "page");
+    expect(container.querySelector(".history-total")).toHaveTextContent("250/250 any trust");
   });
 });

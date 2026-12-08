@@ -2,7 +2,7 @@
   import DataTable from "./DataTable.svelte";
   import type { Column } from "./dataTableTypes";
   import ExportButtons from "./ExportButtons.svelte";
-  import Stat from "./Stat.svelte";
+  import TrustSummary from "./TrustSummary.svelte";
   import { formatDate, formatDateTime } from "#client/dateFormatting";
   import { compare } from "verkit";
   import type { TrustReport, TrustRow } from "#shared/types";
@@ -17,9 +17,6 @@
 
   let rows = $derived(report.rows);
   let summary = $derived(report.summary);
-  let scopeNote = $derived(
-    summary.scopeLabel === "ALL org packages" ? undefined : summary.scopeLabel,
-  );
 
   const columns: Column<TrustRow>[] = [
     { key: "pkg", header: "Package" },
@@ -94,14 +91,13 @@
 </script>
 
 <div>
-  <div class="statgrid">
-    <Stat k="In scope" v={summary.total} sub={scopeNote} />
-    <Stat k="Staged publish" v={summary.byLevel.stagedPublish} variant="staged" />
-    <Stat k="Trusted publisher" v={summary.byLevel.trustedPublisher} variant="trusted" />
-    <Stat k="Provenance only" v={summary.byLevel.provenance} variant="provenance" />
-    <Stat k="No trust signal" v={summary.byLevel.none} variant="risk" />
-    <Stat k="Deprecated latest" v={summary.deprecated} />
-  </div>
+  <TrustSummary
+    class="trust-view__summary"
+    total={summary.total}
+    byLevel={summary.byLevel}
+    deprecated={summary.deprecated}
+    scopeLabel={summary.scopeLabel}
+  />
   <div class="table-tools">
     <span class="table-meta" role="status" aria-live="polite" aria-atomic="true">
       {rows.length} packages · click a column to sort

@@ -1,15 +1,15 @@
 <script lang="ts">
-  import Stat from "./Stat.svelte";
+  import TrustSummary from "./TrustSummary.svelte";
   import TrustTrend from "./TrustTrend.svelte";
   import { formatDate } from "#client/dateFormatting";
   import { EXAMPLE_TRUST_HISTORY_POINTS } from "#shared/exampleTrustHistory";
-  import { anyTrustCount, strongTrustCount, trustPercent } from "#shared/reportHistory";
   import type { TrustLevel } from "#shared/types";
 
   // A static, illustrative report so first-time visitors see what npm.report
-  // produces before running one. It reuses the real Stat tiles and trust-level
-  // badge classes, so it can't drift from the live look. `@acme/*` names make it
-  // unmistakably a sample — we don't assert trust states about real packages.
+  // produces before running one. It reuses the real TrustSummary hero and
+  // trust-level badge classes, so it can't drift from the live look. `@acme/*`
+  // names make it unmistakably a sample — we don't assert trust states about
+  // real packages.
   const ROWS: {
     pkg: string;
     level: TrustLevel;
@@ -63,10 +63,6 @@
   ];
 
   const LATEST = EXAMPLE_TRUST_HISTORY_POINTS.at(-1)!;
-
-  function pctCount(count: number): string {
-    return `${trustPercent(count, LATEST.total).toFixed(0)}% (${count})`;
-  }
 </script>
 
 <section class="preview" aria-labelledby="preview-tag">
@@ -74,21 +70,13 @@
     <span class="preview__tag" id="preview-tag">Example report</span>
   </div>
 
-  <div class="statgrid trust-summary preview__stats">
-    <Stat
-      k="Strong trust"
-      v={pctCount(strongTrustCount(LATEST))}
-      sub="staged or trusted"
-      variant="strong"
-    />
-    <Stat k="Any trust" v={pctCount(anyTrustCount(LATEST))} sub="incl. provenance" variant="any" />
-    <Stat
-      k="No trust signal"
-      v={pctCount(LATEST.byLevel.none)}
-      sub="no trust metadata detected"
-      variant="risk"
-    />
-  </div>
+  <TrustSummary
+    class="preview__stats"
+    total={LATEST.total}
+    byLevel={LATEST.byLevel}
+    deprecated={LATEST.deprecated}
+    scopeLabel="ALL org packages"
+  />
   <p class="preview__trend">Every package owned by acme, tracked daily.</p>
   <TrustTrend points={EXAMPLE_TRUST_HISTORY_POINTS} />
 

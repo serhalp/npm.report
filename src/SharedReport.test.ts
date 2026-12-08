@@ -139,11 +139,17 @@ describe("SharedReport", () => {
       }),
     });
 
-    expect(await screen.findByRole("heading", { name: "Progress over time" })).toBeInTheDocument();
+    const historyHeading = await screen.findByRole("heading", { name: "Progress over time" });
+    expect(historyHeading).toBeInTheDocument();
     expect(document.querySelector(".masthead > p")).toHaveTextContent(
       `Audit of netlify, generated ${formatDate("2026-06-27T12:34:56.000Z")}`,
     );
-    expect(screen.getByRole("tab", { name: /package trust level/i })).toBeInTheDocument();
+    const trustTab = screen.getByRole("tab", { name: /package trust level/i });
+    expect(trustTab).toBeInTheDocument();
+    expect(
+      trustTab.compareDocumentPosition(historyHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(document.querySelectorAll(".trust-summary")).toHaveLength(1);
     expect(
       await screen.findByRole("link", {
         name: formatDate("2026-06-27T12:34:56.000Z"),
