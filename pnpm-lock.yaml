@@ -233,7 +233,7 @@ importers:
         version: 6.1.2
       '@netlify/vite-plugin':
         specifier: ^3.0.1
-        version: 3.1.0(@types/node@26.6.11)(bare-buffer@3.7.3)(supports-color@7.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
+        version: 3.2.0(@types/node@26.6.11)(bare-buffer@3.7.3)(supports-color@7.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@playwright/test':
         specifier: ^1.62.1
         version: 1.65.2
@@ -966,8 +966,8 @@ packages:
     resolution: {integrity: sha512-LwPy3VpwMTETniJEgLr67yP8Rt8eORZaQ/NwVXhOOkv9q1F2SANSoJbfkhEmyLpwQ/aoPTAi0bULBDlFHXwEQA==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/vite-plugin@3.1.0':
-    resolution: {integrity: sha512-tZtWDQcpV1z+eSS6f/68L5Xns/+vGuBf5P4E6G4z0V+Naec/cJsSIKS0hT91wzozpVBPkad2EVfb69aImsTseQ==}
+  '@netlify/vite-plugin@3.2.0':
+    resolution: {integrity: sha512-A9BoNyflfL86EfKakSNqyJ/jBjRqK1dA5cr4vQwfpMi8ovinSQtsl+TcpmuaC5X8GsdvWputE7eGVwxppncEEw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       vite: ^5 || ^6 || ^7 || ^8
@@ -5011,7 +5011,7 @@ snapshots:
 
   '@netlify/types@3.3.1': {}
 
-  '@netlify/vite-plugin@3.1.0(@types/node@26.6.11)(bare-buffer@3.7.3)(supports-color@7.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))':
+  '@netlify/vite-plugin@3.2.0(@types/node@26.6.11)(bare-buffer@3.7.3)(supports-color@7.2.0)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@netlify/dev': 5.2.5(@types/node@26.6.11)(bare-buffer@3.7.3)(supports-color@7.2.0)
       '@netlify/dev-utils': 6.1.1
