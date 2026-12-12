@@ -48,7 +48,7 @@
     "@axe-core/playwright": "^4.13.0",
     "@e18e/eslint-plugin": "^0.8.0",
     "@netlify/database-dev": "^1.0.1",
-    "@netlify/edge-functions": "^4.0.0",
+    "@netlify/edge-functions": "^5.0.0",
     "@netlify/functions": "^6.0.0",
     "@netlify/vite-plugin": "^3.0.1",
     "@playwright/test": "^1.62.1",
