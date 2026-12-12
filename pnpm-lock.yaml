@@ -230,7 +230,7 @@ importers:
         version: 4.0.4
       '@netlify/functions':
         specifier: ^6.0.0
-        version: 6.1.2
+        version: 6.2.0
       '@netlify/vite-plugin':
         specifier: ^3.0.1
         version: 3.2.0(@types/node@26.6.12)(bare-buffer@3.7.3)(supports-color@7.2.0)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -900,6 +900,10 @@ packages:
 
   '@netlify/functions@6.1.2':
     resolution: {integrity: sha512-JTBCeefjypHueU+wlemiXSA69ZIaYw3dPOqOSDxLEZ7F0Pu3vZM+21GeIvJwjwbHMPKzzCpepmFSVK5YJ9AMDg==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/functions@6.2.0':
+    resolution: {integrity: sha512-aKbKyplGEHyXaemjXK/wFtomwduWfgXw5Ai4L0DL8muxMgFe0SP9McKO+cXSntoOosR6P7a7tnKG7piWYK9Cpg==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/headers-parser@10.1.1':
@@ -4931,6 +4935,11 @@ snapshots:
       - supports-color
 
   '@netlify/functions@6.1.2':
+    dependencies:
+      '@netlify/cache': 4.2.2
+      '@netlify/types': 3.3.1
+
+  '@netlify/functions@6.2.0':
     dependencies:
       '@netlify/cache': 4.2.2
       '@netlify/types': 3.3.1
