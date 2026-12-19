@@ -196,7 +196,7 @@ importers:
         version: 1.94.0(svelte@5.61.1(@typescript-eslint/types@8.74.0))
       '@netlify/database':
         specifier: ^2.0.0
-        version: 2.0.5
+        version: 2.0.6
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.0
         version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.74.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
@@ -871,8 +871,8 @@ packages:
     resolution: {integrity: sha512-nC3W66kUU5BYFlDVdbg5sPr0imRBdwd353OkneHVfJNRScswXLXuAmrj1Ol2Ehz0Y7MOY9eEz7S7N+WbpJ5slA==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/database@2.0.5':
-    resolution: {integrity: sha512-Pu2Eb46X+SrCcmYA6cDxdBnJSJGThZkiEG7AZd5e8CJaYZ/X5bO/0vhIWW9u/bwM2XB02ivlTGlNop8ikhuXmg==}
+  '@netlify/database@2.0.6':
+    resolution: {integrity: sha512-gVi0kIC13UMyoLW48CygB6v3SPx7WoIp9T9CfklgeBVpBYpfce+NmdRPuwHfToVgn5R0iSQQdrskG8cP5YN+6Q==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/dev-utils@6.1.1':
@@ -948,6 +948,10 @@ packages:
 
   '@netlify/runtime-utils@3.2.0':
     resolution: {integrity: sha512-HKHWxMgvsfrowLaJ7yT9cfwgUW+JqIWnJzI6229jWTayPw9Zo/h25NrRMOym+vAbQrt34j0GAL2Db3uzTnfnRg==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/runtime-utils@3.2.1':
+    resolution: {integrity: sha512-T1wWlCeWKm9BtOeEzX6NIo6E3k2EP6cDuJKSSW9fXtfVh9WRif7BDeSz5Ie521Y6VW7541uyXpULkZCuTGrKGQ==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/runtime@5.0.17':
@@ -4828,10 +4832,10 @@ snapshots:
       '@electric-sql/pglite': 0.3.16
       pg-gateway: 0.3.0-beta.4
 
-  '@netlify/database@2.0.5':
+  '@netlify/database@2.0.6':
     dependencies:
       '@neondatabase/serverless': 1.2.2
-      '@netlify/runtime-utils': 3.2.0
+      '@netlify/runtime-utils': 3.2.1
       pg: 8.23.1
       waddler: 0.1.1(@neondatabase/serverless@1.2.2)(pg@8.23.1)
       ws: 8.23.1
@@ -5014,6 +5018,8 @@ snapshots:
   '@netlify/runtime-utils@3.1.0': {}
 
   '@netlify/runtime-utils@3.2.0': {}
+
+  '@netlify/runtime-utils@3.2.1': {}
 
   '@netlify/runtime@5.0.17(supports-color@7.2.0)':
     dependencies:
