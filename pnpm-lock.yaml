@@ -226,8 +226,8 @@ importers:
         specifier: ^1.0.1
         version: 1.0.2
       '@netlify/edge-functions':
-        specifier: ^4.0.0
-        version: 4.0.4
+        specifier: ^5.0.0
+        version: 5.1.1
       '@netlify/functions':
         specifier: ^7.0.0
         version: 7.1.0
@@ -896,6 +896,10 @@ packages:
 
   '@netlify/edge-functions@4.0.4':
     resolution: {integrity: sha512-OGPI1E8hjKcmXejKvzf/t7KQAcZjS1YqNujL9sohLC3iD2kWu8I0p0Athgk4lGjvner4BWegqBfuYLaPL5RveQ==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/edge-functions@5.1.1':
+    resolution: {integrity: sha512-OiCXjWl423lYJKylIsNb/yv2JFllVGSKhVuOOqyRtg2yOBM0nZUL0DDdsR5X90HfAUZ38JavtKFgViMGsQh7UQ==}
     engines: {node: '>=22.12.0'}
 
   '@netlify/functions-dev@2.0.21':
@@ -4936,6 +4940,10 @@ snapshots:
   '@netlify/edge-functions@4.0.4':
     dependencies:
       '@netlify/types': 3.3.1
+
+  '@netlify/edge-functions@5.1.1':
+    dependencies:
+      '@netlify/types': 4.1.0
 
   '@netlify/functions-dev@2.0.21(bare-buffer@3.7.3)(supports-color@7.2.0)':
     dependencies:
