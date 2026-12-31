@@ -33,8 +33,8 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --tsgo"
   },
   "dependencies": {
-    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
     "@lucide/svelte": "^1.37.0",
     "@netlify/database": "^2.0.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
@@ -48,7 +48,7 @@
     "@axe-core/playwright": "^4.13.0",
     "@e18e/eslint-plugin": "^0.8.0",
     "@netlify/database-dev": "^1.0.1",
-    "@netlify/edge-functions": "^4.0.0",
+    "@netlify/edge-functions": "^5.0.0",
     "@netlify/functions": "^7.0.0",
     "@netlify/vite-plugin": "^3.0.1",
     "@playwright/test": "^1.62.1",
@@ -72,7 +72,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a",
+      "version": "12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
       "onFail": "error"
     },
     "runtime": {
