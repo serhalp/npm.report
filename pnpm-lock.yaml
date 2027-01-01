@@ -193,7 +193,7 @@ importers:
         version: 6.0.1
       '@lucide/svelte':
         specifier: ^1.37.0
-        version: 1.96.0(svelte@5.63.1(@typescript-eslint/types@8.77.0))
+        version: 1.97.0(svelte@5.63.1(@typescript-eslint/types@8.77.0))
       '@netlify/database':
         specifier: ^2.0.0
         version: 2.0.6
@@ -737,8 +737,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lucide/svelte@1.96.0':
-    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
+  '@lucide/svelte@1.97.0':
+    resolution: {integrity: sha512-bVm5rHxBo/xPMyhBMqEXBrhN0dxmAFTcc8Wtl+o5IhcI+m702NnWyGGdffjjUZllE/uSoSCK5PXvD0RqswyEdg==}
     peerDependencies:
       svelte: ^5
 
@@ -4633,7 +4633,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lucide/svelte@1.96.0(svelte@5.63.1(@typescript-eslint/types@8.77.0))':
+  '@lucide/svelte@1.97.0(svelte@5.63.1(@typescript-eslint/types@8.77.0))':
     dependencies:
       svelte: 5.63.1(@typescript-eslint/types@8.77.0)
 
